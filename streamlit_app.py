@@ -12,6 +12,8 @@ from app.structure.heading_extractor import extract_headings
 
 from app.summarization.textrank_summarizer import (generate_textrank_summary)
 
+from app.search.embedding_search import embedding_search
+
 # Page title
 st.title("Intelligent Document Analyzer")
 
@@ -110,19 +112,39 @@ if uploaded_file is not None:
 
         st.subheader("Semantic Search")
 
+        # Search method selector
+        search_method = st.selectbox(
+            "Choose Search Method",
+            [
+                "TF-IDF",
+                "Embeddings"
+            ]
+        )
+
+        # Query input
         query = st.text_input(
             "Enter your search query"
         )
 
         if query:
 
-            results = search_document(
-                query,
-                sentences
-            )
+            # Choose retrieval engine
+            if search_method == "TF-IDF":
 
+                results = search_document(
+                    query,
+                    sentences
+                )
+
+            else:
+
+                results = embedding_search(
+                    query,
+                    sentences
+                )
+
+            # Display results
             for result in results:
-
                 st.write(
                     f"Score: {result['score']:.4f}"
                 )
